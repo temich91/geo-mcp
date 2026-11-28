@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "MCP Geoguessr assistant"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pytest-playwright>=0.10.0",
+]
 
 [project.scripts]
 geo-mcp = "geo_mcp:main"
