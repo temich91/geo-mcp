@@ -7,7 +7,7 @@ import bs4
 import requests
 import json
 import time
-from utils.paths import *
+from src.utils.paths import *
 
 def remove_brackets(text: str) -> str:
     return re.sub(r"\s*\([^()]*\)", "", text)

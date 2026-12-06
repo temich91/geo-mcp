@@ -1,0 +1,3 @@
+[mcp_servers.geomcp]
+command = "/path/to/geo-mcp/.venv/bin/python"
+args = ["/path/to/geo-mcp/src/geo_mcp/server.py"]

@@ -2,7 +2,7 @@ import logging
 import sys
 from pathlib import Path
 from fastmcp import FastMCP
-from src.db.fill_db import DB
+from db.fill_db import DB
 
 logging.basicConfig(level=logging.INFO, stream=sys.stderr)
 logger = logging.getLogger("geoguessr-mcp")

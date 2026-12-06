@@ -1,9 +1,10 @@
+import argparse
 import time
 from pathlib import Path
 import requests
 import xml.etree.ElementTree as ET
-from src.scraping.plonkit_parser import PlonkitParser
-from src.utils.paths import *
+from scraping.plonkit_parser import PlonkitParser
+from utils.paths import *
 
 def get_links(url: str):
     response = requests.get(url)
@@ -41,18 +42,26 @@ def get_links(url: str):
         if url not in exclude and not url.endswith("/records")
     ])
 
-def scrape_hints(sleep_time: int=10):
-    global OUTPUT_DIR, SITEMAP_URL
-    country_urls = get_links(SITEMAP_URL)
+def scrape_hints(output_dir: Path = DATA_DIR / "countries", sitemap_url: str = "https://www.plonkit.net/sitemap.xml", sleep_time: int = 10):
+    country_urls = get_links(sitemap_url)
     print(f"Найдено страниц стран: {len(country_urls)}")
 
-    parser = PlonkitParser(output_path=OUTPUT_DIR)
-    for url in country_urls[9:]:
+    parser = PlonkitParser(output_path=output_dir)
+    for index, url in enumerate(country_urls, start=1):
+        print(f"Обработка страницы {index}/{len(country_urls)}: {url}")
         parser.create_markdown(url)
-        time.sleep(sleep_time)
+        if index < len(country_urls):
+            time.sleep(sleep_time)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Загрузить подсказки Plonk It в Markdown")
+    parser.add_argument("--sleep", type=int, default=10, help="Пауза между запросами в секундах")
+    parser.add_argument("--output", type=Path, default=DATA_DIR / "countries")
+    parser.add_argument("--sitemap", default="https://www.plonkit.net/sitemap.xml")
+    args = parser.parse_args()
+    scrape_hints(args.output, args.sitemap, args.sleep)
 
 
 if __name__ == "__main__":
-    OUTPUT_DIR = DATA_DIR / "countries"
-    SITEMAP_URL = "https://www.plonkit.net/sitemap.xml"
-    scrape_hints()
+    main()

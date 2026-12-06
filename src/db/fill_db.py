@@ -1,10 +1,12 @@
 import sqlite3
+import argparse
 from pathlib import Path
-from src.utils.paths import *
+from utils.paths import *
 
 
 class DB:
     def __init__(self, path):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.connection = sqlite3.connect(path)
         self.cursor = self.connection.cursor()
         self.create_db()
@@ -58,6 +60,11 @@ class DB:
             )
         self.connection.commit()
 
+    def rebuild(self, markdown_path: Path):
+        self.cursor.execute("DROP TABLE IF EXISTS hints")
+        self.create_db()
+        self.fill_db(markdown_path)
+
     def search_hints(self, description: str, limit: int = 20) -> list[dict]:
         """Находит наиболее релевантные подсказки по текстовому описанию панорамы.
 
@@ -89,9 +96,17 @@ class DB:
     def close(self):
         self.connection.close()
 
-if __name__ == "__main__":
-    DB_PATH = DATA_DIR / "db/countries.db"
-    MARKDOWN_DIR = DATA_DIR / "countries"
+def main():
+    parser = argparse.ArgumentParser(description="Создать SQLite FTS-базу из Markdown-подсказок")
+    parser.add_argument("--source", type=Path, default=DATA_DIR / "countries")
+    parser.add_argument("--database", type=Path, default=DATA_DIR / "db/countries.db")
+    args = parser.parse_args()
+    db = DB(args.database)
+    db.rebuild(args.source)
+    count = db.cursor.execute("SELECT COUNT(*) FROM hints").fetchone()[0]
+    db.close()
+    print(f"База создана: {args.database} ({count} подсказок)")
 
-    db = DB(DB_PATH)
-    db.fill_db(MARKDOWN_DIR)
+
+if __name__ == "__main__":
+    main()

@@ -5,11 +5,18 @@ description = "MCP Geoguessr assistant"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "beautifulsoup4>=4.14.3",
+    "fastmcp>=4.2.7",
+    "lxml>=6.0.2",
     "pytest-playwright>=0.10.0",
+    "requests>=2.32.5",
 ]
 
 [project.scripts]
 geo-mcp = "geo_mcp:main"
+geo-mcp-bootstrap = "geo_mcp.bootstrap:main"
+geo-mcp-build-db = "db.fill_db:main"
+geo-mcp-scrape = "scraping.scrape_hints:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

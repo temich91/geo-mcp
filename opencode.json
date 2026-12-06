@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai",
+  "mcp": {
+    "geo-mcp": {
+      "type": "local",
+      "command": [
+        "uv",
+        "--directory",
+        "/path/to/geo-mcp/",
+        "run",
+        "src/geo_mcp/server.py"
+      ],
+      "enabled": true
+    }
+  }
+}
